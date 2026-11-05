@@ -64,14 +64,21 @@ const aromas: Product[] = frag.flatMap(([name, notes, description], i) => {
   if (i % 2 === 0)
     list.push({ ...base, id: `spray-${i}`, sku: `SPR-${String(i + 1).padStart(3, '0')}`, name: `Home Spray ${name}`, category_id: 'home-spray', price: 39.9, pix_price: 35, stock: 8, featured: false })
   if (i % 3 === 0 || EXTRA_DIFUSORES.includes(name))
-    list.push({ ...base, id: `dif-${i}`, sku: `DIF-${String(i + 1).padStart(3, '0')}`, name: `Difusor ${name}`, category_id: 'difusores', price: 54.9, pix_price: 48, stock: 6, featured: false })
+    list.push({ ...base, id: `dif-${i}`, sku: `DIF-${String(i + 1).padStart(3, '0')}`, name: `Difusor ${name}`, category_id: 'difusores', price: 62.5, pix_price: 50, stock: 6, featured: false })
   return list.map((p) => (PHOTOS[p.name] ? { ...p, image_url: PHOTOS[p.name] } : p))
 })
 
 // Destaques iniciais (Escolhas que encantam): os produtos com foto real. A loja muda no painel.
 const FEATURED = ['Rosa Majestade', 'Magnata', 'Vela Lavanda Âmbar', 'Difusor Conforto de Criança']
 
-export const seedProducts: Product[] = [...seedPerfumes, ...aromas].map((p) => ({ ...p, featured: FEATURED.includes(p.name) }))
+// Body splash: ocultos até a loja definir preço e estoque no painel. Notas vêm do perfume de mesmo nome.
+const bodySplash: Product[] = (['Império Rubi', 'Deusa Dourada'] as const).map((name, i) => {
+  const perfume = seedPerfumes.find((p) => p.name === name)!
+  const slug = name === 'Império Rubi' ? 'imperio-rubi' : 'deusa-dourada'
+  return { ...perfume, id: `bsp-${i}`, sku: `BSP-00${i + 1}`, name: `Body Splash ${name}`, category_id: 'body-splash', price: 0, pix_price: null, stock: 0, sizes: [], image_url: `produtos/body-splash-${slug}.jpg`, active: false }
+})
+
+export const seedProducts: Product[] = [...seedPerfumes, ...aromas, ...bodySplash].map((p) => ({ ...p, featured: FEATURED.includes(p.name) }))
 
 // Muda quando a lista inicial muda, para o modo demonstração recarregar os produtos.
-export const SEED_VERSION = 6
+export const SEED_VERSION = 8
