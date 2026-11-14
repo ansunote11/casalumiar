@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { findSize, unitPrice, useCart } from '../lib/cart'
-import { Icon, PageShade, PhotoViewer, Price, ShareSheet, StarInput, Stars, Thumb, TopBar } from '../components'
+import { Icon, PageShade, PhotoViewer, Price, ShareSheet, StarInput, Stars, Thumb, TopBar, assetUrl } from '../components'
 import { SITE_URL, brl } from '../lib/config'
 import { findBySlug, productMeta, productPath } from '../lib/seo'
 import { track } from '../lib/track'
@@ -100,7 +100,7 @@ export default function ProductPage() {
         )}
       </div>
       {sharing && <ShareSheet title={p.name} url={SITE_URL + productPath(p)} onClose={() => setSharing(false)} />}
-      {viewing && p.image_url && <PhotoViewer src={`${import.meta.env.BASE_URL}${p.image_url}`} alt={p.name} onClose={() => setViewing(false)} />}
+      {viewing && p.image_url && <PhotoViewer src={assetUrl(p.image_url)} alt={p.name} onClose={() => setViewing(false)} />}
       <div className="page pdp" style={{ paddingTop: 20 }}>
         <span className="kicker">{cats.find((c) => c.id === p.category_id)?.name}</span>
         <h2>{p.name}</h2>

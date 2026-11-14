@@ -15,6 +15,7 @@ export default function Products() {
   const [q, setQ] = useState(params.get('q') ?? '')
   const { add } = useCart()
   const cat = params.get('cat') ?? ''
+  const seg = params.get('seg') ?? ''
   const urlQ = params.get('q') ?? ''
   // uma busca nova vinda de um link (ex.: banner) substitui o que estava digitado
   useEffect(() => setQ(urlQ), [urlQ])
@@ -30,21 +31,24 @@ export default function Products() {
   const list = useMemo(() => {
     const t = q.trim().toLowerCase()
     return prods.filter(
-      (p) => (!cat || p.category_id === cat) && (!t || [p.name, p.sku, p.description, ...p.notes].join(' ').toLowerCase().includes(t)),
+      (p) => (!cat || p.category_id === cat) && (!seg || p.segment === seg) && (!t || [p.name, p.sku, p.description, ...p.notes].join(' ').toLowerCase().includes(t)),
     )
-  }, [prods, cat, q])
+  }, [prods, cat, seg, q])
+  // segmentos da categoria aberta (ex.: Velas → Devocional); só aparecem quando existem
+  const segments = useMemo(() => (cat ? [...new Set(prods.filter((p) => p.category_id === cat && p.segment).map((p) => p.segment))].sort() : []), [prods, cat])
 
   const pick = (id: string) => setParams(id ? { cat: id } : {})
+  const pickSeg = (s: string) => setParams(s ? { cat, seg: s } : { cat })
   const current = cats.find((c) => c.id === cat)
   // só o catálogo completo é indexado; filtros e buscas ficam de fora (noindex)
-  useMeta(pageMeta('/produtos', `${current?.name ?? 'Catálogo'} — Casa Lumiar`, undefined, !!(cat || urlQ)))
+  useMeta(pageMeta('/produtos', `${seg ? seg + ' — ' : ''}${current?.name ?? 'Catálogo'} — Casa Lumiar`, undefined, !!(cat || urlQ)))
 
   return (
     <>
       <TopBar wave="a" />
       <PageShade side="right" />
       <div className="page has-cartbar">
-        <h2 className="page-title">{current?.name ?? 'Catálogo'}</h2>
+        <h2 className="page-title">{current?.name ?? 'Catálogo'}{seg && <span className="title-seg"> · {seg}</span>}</h2>
         <p className="page-sub">{list.length} {list.length === 1 ? 'produto' : 'produtos'} · peça pelo WhatsApp</p>
         <label className="search-box">
           <Icon name="search" />
@@ -60,6 +64,18 @@ export default function Products() {
             </button>
           ))}
         </div>
+        {segments.length > 0 && (
+          <div className="chips sub" role="group" aria-label={`Segmentos de ${current?.name ?? 'categoria'}`}>
+            <button className={!seg ? 'on' : ''} aria-pressed={!seg} onClick={() => pickSeg('')}>
+              Todas
+            </button>
+            {segments.map((s) => (
+              <button key={s} className={seg === s ? 'on' : ''} aria-pressed={seg === s} onClick={() => pickSeg(s)}>
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
 
         {list.length === 0 && <p className="muted center">Nenhum produto encontrado.</p>}
         <div className="grid">

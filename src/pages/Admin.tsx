@@ -5,7 +5,7 @@ import { orderText } from '../lib/whatsapp'
 import { DEMO_PIN, brl } from '../lib/config'
 import type { Category, Order, OrderStatus, Product, Size } from '../types'
 import { lineName, unitPrice } from '../lib/cart'
-import { BrandLockup, Icon, type IconName } from '../components'
+import { BrandLockup, Icon, assetUrl, type IconName } from '../components'
 import { pageMeta, useMeta } from '../lib/useMeta'
 
 type Tab = 'resumo' | 'pedidos' | 'balcao' | 'estoque'
@@ -451,7 +451,7 @@ function Pos({ products, reload }: { products: Product[]; reload: () => Promise<
   )
 }
 
-const blank = { name: '', sku: '', category_id: 'velas', price: 0, pix_price: null, stock: 0, description: '', notes: [], image_url: null, featured: false, active: true, sizes: [], inspiration: '', pyramid: null } as Partial<Product> & { name: string }
+const blank = { name: '', sku: '', category_id: 'velas', segment: '', price: 0, pix_price: null, stock: 0, description: '', notes: [], image_url: null, featured: false, active: true, sizes: [], inspiration: '', pyramid: null } as Partial<Product> & { name: string }
 
 // Tamanhos no editor: uma linha por tamanho, "100 mL; 189,32; 136,49" (preço PIX opcional)
 const sizesToText = (sizes: Size[] = []) => sizes.map((s) => [s.label, s.price, s.pix_price ?? ''].join('; ').replace(/\./g, ',')).join('\n')
@@ -462,10 +462,73 @@ const textToSizes = (t: string): Size[] =>
     return label && !isNaN(n(price)) ? [{ label, price: n(price), pix_price: isNaN(n(pix)) ? null : n(pix) }] : []
   })
 
+/**
+ * Foto do produto no cadastro: escolher do aparelho (galeria ou câmera), ver a prévia, trocar ou remover.
+ * A foto é reduzida no navegador e enviada na hora; o endereço vai para image_url ao salvar o produto.
+ * Também aceita colar o endereço de uma foto já publicada (ex.: produtos/vela-x.jpg).
+ */
+function PhotoField({ name, value, onChange, onBusy }: { name: string; value: string | null; onChange: (url: string | null) => void; onBusy: (b: boolean) => void }) {
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  const [showUrl, setShowUrl] = useState(false)
+  const pick = async (file: File | undefined) => {
+    if (!file) return
+    setErr('')
+    setBusy(true)
+    onBusy(true)
+    try {
+      onChange(await api.uploadPhoto(file, name.trim() || 'produto'))
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : 'Não consegui enviar a foto.')
+    } finally {
+      setBusy(false)
+      onBusy(false)
+    }
+  }
+  return (
+    <div className="photo-field">
+      <span className="small muted">Foto do produto</span>
+      <div className="photo-row">
+        <div className="photo-preview">
+          {value ? <img src={assetUrl(value)} alt={`Foto de ${name || 'produto'}`} /> : <Icon name="camera" />}
+          {busy && <span className="photo-busy">Enviando…</span>}
+        </div>
+        <div className="photo-actions">
+          <label className={`btn light${busy ? ' is-disabled' : ''}`}>
+            {value ? 'Trocar foto' : 'Escolher foto'}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/*"
+              disabled={busy}
+              onChange={(e) => {
+                void pick(e.target.files?.[0])
+                e.target.value = ''
+              }}
+            />
+          </label>
+          {value && !busy && (
+            <button type="button" className="ghost" onClick={() => onChange(null)}>
+              Remover foto
+            </button>
+          )}
+          <button type="button" className="link small" onClick={() => setShowUrl(!showUrl)}>
+            {showUrl ? 'Ocultar endereço' : 'Colar endereço da foto'}
+          </button>
+        </div>
+      </div>
+      {showUrl && (
+        <input placeholder="Endereço da foto (ex.: produtos/vela-lavanda-ambar.jpg)" value={value?.startsWith('data:') ? '' : (value ?? '')} onChange={(e) => onChange(e.target.value.trim() || null)} />
+      )}
+      {err && <p className="small photo-err" role="alert">{err}</p>}
+    </div>
+  )
+}
+
 function Stock({ products, cats, reload }: { products: Product[]; cats: Category[]; reload: () => Promise<void> }) {
   const [edit, setEdit] = useState<(Partial<Product> & { name: string }) | null>(null)
   const [q, setQ] = useState('')
   const [tab, setTab] = useState('')
+  const [uploading, setUploading] = useState(false)
   const list = products.filter((p) => (!tab || p.category_id === tab) && (!q || (p.name + p.sku).toLowerCase().includes(q.toLowerCase())))
   const save = async () => {
     if (!edit || !edit.name.trim()) return
@@ -487,6 +550,12 @@ function Stock({ products, cats, reload }: { products: Product[]; cats: Category
         <select value={edit.category_id} onChange={(e) => setEdit({ ...edit, category_id: e.target.value })}>
           {cats.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
+        <label className="small muted">Segmento dentro da categoria (opcional, ex.: Devocional)
+          <input list="segmentos" placeholder="Sem segmento" value={edit.segment ?? ''} onChange={(e) => setEdit({ ...edit, segment: e.target.value })} onBlur={(e) => setEdit({ ...edit, segment: e.target.value.trim() })} />
+          <datalist id="segmentos">
+            {[...new Set(products.filter((p) => p.category_id === edit.category_id && p.segment).map((p) => p.segment))].map((s) => <option key={s} value={s} />)}
+          </datalist>
+        </label>
         <div className="two">
           <label>Preço<input inputMode="decimal" value={edit.price ?? 0} onChange={(e) => setEdit({ ...edit, price: num(e.target.value) })} /></label>
           <label>Preço PIX<input inputMode="decimal" value={edit.pix_price ?? ''} onChange={(e) => setEdit({ ...edit, pix_price: e.target.value ? num(e.target.value) : null })} /></label>
@@ -498,11 +567,16 @@ function Stock({ products, cats, reload }: { products: Product[]; cats: Category
           <textarea key={edit.id ?? 'novo'} defaultValue={sizesToText(edit.sizes)} placeholder={'100 mL; 189,32; 136,49\n50 mL; 131,86; 95,44'} onBlur={(e) => setEdit({ ...edit, sizes: textToSizes(e.target.value) })} />
         </label>
         <input placeholder="Inspirado em (opcional)" value={edit.inspiration ?? ''} onChange={(e) => setEdit({ ...edit, inspiration: e.target.value })} />
-        <input placeholder="URL da foto (opcional)" value={edit.image_url ?? ''} onChange={(e) => setEdit({ ...edit, image_url: e.target.value || null })} />
+        <PhotoField
+          name={edit.name}
+          value={edit.image_url ?? null}
+          onChange={(image_url) => setEdit((cur) => (cur ? { ...cur, image_url } : cur))}
+          onBusy={setUploading}
+        />
         <label className="check"><input type="checkbox" checked={!!edit.featured} onChange={(e) => setEdit({ ...edit, featured: e.target.checked })} /> Destaque (aparece em Escolhas que encantam)</label>
         <label className="check"><input type="checkbox" checked={edit.active !== false} onChange={(e) => setEdit({ ...edit, active: e.target.checked })} /> Visível no catálogo</label>
         <div className="row">
-          <button className="btn dark grow" onClick={save}>Salvar</button>
+          <button className="btn dark grow" onClick={save} disabled={uploading}>{uploading ? 'Enviando foto…' : 'Salvar'}</button>
           <button className="btn light" onClick={() => setEdit(null)}>Cancelar</button>
         </div>
         {edit.id && (

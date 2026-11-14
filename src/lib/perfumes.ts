@@ -2,7 +2,7 @@
 // Preços por tamanho exatamente como no catálogo. Estoque inicial é provisório: ajuste no painel.
 import type { Product } from '../types'
 
-type PerfumeSeed = Omit<Product, 'price' | 'pix_price' | 'stock' | 'featured' | 'active'>
+type PerfumeSeed = Omit<Product, 'price' | 'pix_price' | 'stock' | 'featured' | 'active' | 'segment'>
 
 const perfumes: PerfumeSeed[] = [
   {
@@ -1051,5 +1051,5 @@ const perfumes: PerfumeSeed[] = [
 
 export const seedPerfumes: Product[] = perfumes.map((p) => {
   const cheapest = p.sizes.reduce((a, b) => (b.price < a.price ? b : a))
-  return { ...p, price: cheapest.price, pix_price: cheapest.pix_price, stock: 10, featured: false, active: true }
+  return { ...p, price: cheapest.price, pix_price: cheapest.pix_price, stock: 10, featured: false, active: true, segment: '' }
 })

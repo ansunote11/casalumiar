@@ -12,6 +12,7 @@ const vela: Product = {
   description: '',
   notes: ['Maracujá'],
   category_id: 'velas',
+  segment: '',
   price: 62.5,
   pix_price: 50,
   stock: 4,

@@ -1,6 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 import type { Category, NewOrder, Order, OrderItem, OrderStatus, OrderUpdate, Product, Ratings } from '../types'
 import { SEED_VERSION, seedCategories, seedProducts } from './seed'
+import { blobToDataUrl, photoSlug, preparePhoto } from './photo'
+
+/** Pasta (bucket) do Supabase Storage com as fotos enviadas pelo painel. Criada pelo supabase/schema.sql. */
+export const PHOTO_BUCKET = 'produtos'
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
@@ -32,7 +36,7 @@ const ls = {
 }
 
 // Garante os campos novos (tamanhos, inspiração, pirâmide) em dados antigos ou sem migração.
-const normalize = (p: Product): Product => ({ ...p, sizes: p.sizes ?? [], inspiration: p.inspiration ?? '', pyramid: p.pyramid ?? null })
+const normalize = (p: Product): Product => ({ ...p, segment: p.segment ?? '', sizes: p.sizes ?? [], inspiration: p.inspiration ?? '', pyramid: p.pyramid ?? null })
 
 // Modo demonstração: se a lista inicial mudou, recomeça os produtos salvos no navegador.
 try {
@@ -76,11 +80,16 @@ const local = {
     const prods = ls.get<Product[]>('products', seedProducts)
     const i = prods.findIndex((x) => x.id === p.id)
     if (i >= 0) prods[i] = { ...prods[i], ...p }
-    else prods.unshift({ id: uid(), sku: '', description: '', notes: [], category_id: 'velas', price: 0, pix_price: null, stock: 0, image_url: null, featured: false, active: true, sizes: [], inspiration: '', pyramid: null, ...p } as Product)
+    else prods.unshift({ id: uid(), sku: '', description: '', notes: [], category_id: 'velas', segment: '', price: 0, pix_price: null, stock: 0, image_url: null, featured: false, active: true, sizes: [], inspiration: '', pyramid: null, ...p } as Product)
     ls.set('products', prods)
   },
   async deleteProduct(id: string) {
     ls.set('products', ls.get<Product[]>('products', seedProducts).filter((x) => x.id !== id))
+  },
+  /** Demonstração: a foto fica salva no próprio navegador, dentro do produto. */
+  async uploadPhoto(file: File, _name: string) {
+    const { card } = await preparePhoto(file)
+    return blobToDataUrl(card)
   },
   async createOrder(o: NewOrder) {
     const status: OrderStatus = o.source === 'balcao' ? 'entregue' : 'novo'
@@ -151,6 +160,23 @@ const sb = {
   async deleteProduct(id: string) {
     const { error } = await supabase!.from('products').delete().eq('id', id)
     if (error) throw error
+  },
+  /** Envia a foto (catálogo + versão inteira) ao Storage e devolve o endereço público da foto do catálogo. */
+  async uploadPhoto(file: File, name: string) {
+    const { card, full } = await preparePhoto(file)
+    const path = `${photoSlug(name)}.jpg`
+    const store = supabase!.storage.from(PHOTO_BUCKET)
+    const opts = { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }
+    const [a, b] = await Promise.all([store.upload(path, card, opts), store.upload(path.replace(/\.jpg$/, '-inteira.jpg'), full, opts)])
+    const err = a.error ?? b.error
+    if (err) {
+      throw new Error(
+        /bucket not found/i.test(err.message)
+          ? 'A pasta de fotos ainda não foi criada no Supabase (rode o supabase/schema.sql).'
+          : `Não consegui enviar a foto: ${err.message}`,
+      )
+    }
+    return store.getPublicUrl(path).data.publicUrl
   },
   async createOrder(o: NewOrder) {
     const status: OrderStatus = o.source === 'balcao' ? 'entregue' : 'novo'

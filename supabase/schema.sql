@@ -28,6 +28,8 @@ create table if not exists products (
 -- 'add column if not exists' também atualiza um banco criado antes desta versão.
 alter table products add column if not exists sizes jsonb not null default '[]';
 alter table products add column if not exists inspiration text not null default '';
+-- Segmento dentro da categoria (ex.: 'Devocional' em Velas). Vazio = sem segmento.
+alter table products add column if not exists segment text not null default '';
 alter table products add column if not exists pyramid jsonb;
 
 create table if not exists orders (
@@ -99,3 +101,17 @@ create or replace view product_ratings with (security_invoker = false) as
   select product_id, round(avg(stars)::numeric, 1)::float as avg, count(*)::int as count
   from reviews group by product_id;
 grant select on product_ratings to anon, authenticated;
+
+-- Fotos dos produtos enviadas pelo painel (Storage > bucket "produtos").
+-- Leitura pública (o catálogo mostra as fotos); envio, troca e exclusão só para quem entrou no painel.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('produtos', 'produtos', true, 10485760, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = true;
+drop policy if exists "public read product photos" on storage.objects;
+create policy "public read product photos" on storage.objects for select using (bucket_id = 'produtos');
+drop policy if exists "admin upload product photos" on storage.objects;
+create policy "admin upload product photos" on storage.objects for insert to authenticated with check (bucket_id = 'produtos');
+drop policy if exists "admin update product photos" on storage.objects;
+create policy "admin update product photos" on storage.objects for update to authenticated using (bucket_id = 'produtos');
+drop policy if exists "admin delete product photos" on storage.objects;
+create policy "admin delete product photos" on storage.objects for delete to authenticated using (bucket_id = 'produtos');

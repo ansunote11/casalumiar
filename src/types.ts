@@ -11,6 +11,8 @@ export type Product = {
   description: string
   notes: string[]
   category_id: string
+  /** Segmento dentro da categoria (ex.: "Devocional" em Velas). Vazio = sem segmento. */
+  segment: string
   price: number
   pix_price: number | null
   stock: number

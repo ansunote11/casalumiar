@@ -97,12 +97,28 @@ update products set image_url = 'produtos/vela-maracuja-azedo.jpg' where sku = '
 update products set image_url = 'produtos/vela-lavanda-ambar.jpg' where sku = 'VEL-015';
 update products set image_url = 'produtos/vela-bosque-boreal.jpg' where sku = 'VEL-016';
 
--- Body splash 220 mL (ocultos até a loja definir preço e estoque no painel)
+-- Body splash 220 mL (ocultos até a loja definir preço e estoque no painel). Descrição, notas,
+-- pirâmide e inspiração vêm do perfume de mesmo nome.
 insert into products (sku, name, description, notes, category_id, price, pix_price, stock, image_url, featured, active, sizes, inspiration, pyramid)
-select v.sku, v.name, v.description, p.notes, 'body-splash', 0, null, 0, v.image_url, false, false, '[]'::jsonb, p.inspiration, p.pyramid
+select v.sku, v.name, p.description, p.notes, 'body-splash', 0, null, 0, v.image_url, false, false, '[]'::jsonb, p.inspiration, p.pyramid
 from (values
   ('BSP-001', 'Body Splash Império Rubi', 'Império Rubi', 'Body splash de 220 mL. Uma fragrância marcante e envolvente que combina o brilho quente do açafrão e a luminosidade do jasmim com um coração sofisticado de madeira de âmbar.', 'produtos/body-splash-imperio-rubi.jpg'),
   ('BSP-002', 'Body Splash Deusa Dourada', 'Deusa Dourada', 'Body splash de 220 mL. Uma fragrância feminina poderosa e sensual que combina a luminosidade do jasmim com a singularidade de um acorde salgado.', 'produtos/body-splash-deusa-dourada.jpg')
 ) as v(sku, name, perfume, description, image_url)
-join lateral (select notes, inspiration, pyramid from products where name = v.perfume limit 1) p on true
+join lateral (select description, notes, inspiration, pyramid from products where name = v.perfume limit 1) p on true
+where not exists (select 1 from products x where x.sku = v.sku);
+
+-- Velas devocionais (segmento "Devocional" dentro de Velas). Nazaré e São Miguel ficam ocultas até
+-- a loja definir aroma, estoque e foto no painel.
+insert into products (sku, name, description, notes, category_id, segment, price, pix_price, stock, image_url, featured, active, sizes, inspiration, pyramid)
+select v.sku, v.name,
+  'Vela devocional artesanal com imagem de ' || v.santo || ', produzida com parafina em gel e cera de coco, proporcionando uma apresentação delicada e acolhedora.' || v.aroma || chr(10) || chr(10) ||
+  'Uma expressão de fé, devoção e carinho, ideal para momentos de oração, decoração e para presentear alguém especial.',
+  v.notes, 'velas', 'Devocional', 102.5, 84.66, v.stock, v.image_url, false, v.active,
+  '[{"label": "160 g", "price": 102.5, "pix_price": 84.66}]'::jsonb, '', null
+from (values
+  ('VDC001', 'Vela Devocional Nossa Senhora de Aparecida', 'Nossa Senhora Aparecida', ' Aromatizada com a sofisticada fragrância de Morango com Champagne, une espiritualidade, beleza e perfumação em uma peça especial.', array['Champagne','Morango']::text[], 3, 'produtos/vela-devocional-nossa-senhora-aparecida.jpg', true),
+  ('VDC002', 'Vela Devocional Nossa Senhora de Nazaré', 'Nossa Senhora de Nazaré', '', '{}'::text[], 0, null, false),
+  ('VDC003', 'Vela Devocional São Miguel Arcanjo', 'São Miguel Arcanjo', '', '{}'::text[], 0, null, false)
+) as v(sku, name, santo, aroma, notes, stock, image_url, active)
 where not exists (select 1 from products x where x.sku = v.sku);

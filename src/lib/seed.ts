@@ -57,7 +57,7 @@ const PHOTOS: Record<string, string> = {
 const EXTRA_DIFUSORES = ['Conforto de Criança', 'Amazônia Viva', 'Explosão Tropical', 'Império Oriental', 'Doce Dourado', 'Doce Lar']
 
 const aromas: Product[] = frag.flatMap(([name, notes, description], i) => {
-  const base = { notes, description, image_url: null, active: true, sizes: [], inspiration: '', pyramid: null }
+  const base = { notes, description, image_url: null, active: true, segment: '', sizes: [], inspiration: '', pyramid: null }
   const list: Product[] = [
     { ...base, id: `vela-${i}`, sku: `VEL-${String(i + 1).padStart(3, '0')}`, name: `Vela ${name}`, category_id: 'velas', price: 62.5, pix_price: 50, stock: 12, featured: false },
   ]
@@ -78,7 +78,29 @@ const bodySplash: Product[] = (['Império Rubi', 'Deusa Dourada'] as const).map(
   return { ...perfume, id: `bsp-${i}`, sku: `BSP-00${i + 1}`, name: `Body Splash ${name}`, category_id: 'body-splash', price: 0, pix_price: null, stock: 0, sizes: [], image_url: `produtos/body-splash-${slug}.jpg`, active: false }
 })
 
-export const seedProducts: Product[] = [...seedPerfumes, ...aromas, ...bodySplash].map((p) => ({ ...p, featured: FEATURED.includes(p.name) }))
+// Velas devocionais (segmento "Devocional" dentro de Velas). Nazaré e São Miguel ficam ocultas até a loja
+// definir aroma, estoque e foto no painel.
+const DEVOCIONAL_DESC = (santo: string, aroma: string) =>
+  `Vela devocional artesanal com imagem de ${santo}, produzida com parafina em gel e cera de coco, proporcionando uma apresentação delicada e acolhedora.${aroma}\n\nUma expressão de fé, devoção e carinho, ideal para momentos de oração, decoração e para presentear alguém especial.`
+const devocionais: Product[] = [
+  { sku: 'VDC001', name: 'Vela Devocional Nossa Senhora de Aparecida', santo: 'Nossa Senhora Aparecida', notes: ['Champagne', 'Morango'], aroma: ' Aromatizada com a sofisticada fragrância de Morango com Champagne, une espiritualidade, beleza e perfumação em uma peça especial.', image_url: 'produtos/vela-devocional-nossa-senhora-aparecida.jpg', stock: 3, active: true },
+  { sku: 'VDC002', name: 'Vela Devocional Nossa Senhora de Nazaré', santo: 'Nossa Senhora de Nazaré', notes: [], aroma: '', image_url: null, stock: 0, active: false },
+  { sku: 'VDC003', name: 'Vela Devocional São Miguel Arcanjo', santo: 'São Miguel Arcanjo', notes: [], aroma: '', image_url: null, stock: 0, active: false },
+].map(({ santo, aroma, ...v }, i) => ({
+  ...v,
+  id: `vdc-${i}`,
+  description: DEVOCIONAL_DESC(santo, aroma),
+  category_id: 'velas',
+  segment: 'Devocional',
+  price: 102.5,
+  pix_price: 84.66,
+  sizes: [{ label: '160 g', price: 102.5, pix_price: 84.66 }],
+  featured: false,
+  inspiration: '',
+  pyramid: null,
+}))
+
+export const seedProducts: Product[] = [...seedPerfumes, ...aromas, ...bodySplash, ...devocionais].map((p) => ({ ...p, segment: p.segment ?? '', featured: FEATURED.includes(p.name) }))
 
 // Muda quando a lista inicial muda, para o modo demonstração recarregar os produtos.
-export const SEED_VERSION = 8
+export const SEED_VERSION = 9
