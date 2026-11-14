@@ -108,8 +108,8 @@ from (values
 join lateral (select description, notes, inspiration, pyramid from products where name = v.perfume limit 1) p on true
 where not exists (select 1 from products x where x.sku = v.sku);
 
--- Velas devocionais (segmento "Devocional" dentro de Velas). Nazaré e São Miguel aparecem como "Em breve" até
--- a loja definir aroma, estoque e foto no painel.
+-- Velas devocionais (segmento "Devocional" dentro de Velas). O aroma de Nazaré e São Miguel ainda será definido
+-- pela loja no painel.
 insert into products (sku, name, description, notes, category_id, segment, price, pix_price, stock, image_url, featured, active, sizes, inspiration, pyramid)
 select v.sku, v.name,
   'Vela devocional artesanal com imagem de ' || v.santo || ', produzida com parafina em gel e cera de coco, proporcionando uma apresentação delicada e acolhedora.' || v.aroma || chr(10) || chr(10) ||
@@ -118,7 +118,7 @@ select v.sku, v.name,
   '[{"label": "160 g", "price": 102.5, "pix_price": 84.66}]'::jsonb, '', null
 from (values
   ('VDC001', 'Vela Devocional Nossa Senhora de Aparecida', 'Nossa Senhora Aparecida', ' Aromatizada com a sofisticada fragrância de Morango com Champagne, une espiritualidade, beleza e perfumação em uma peça especial.', array['Champagne','Morango']::text[], 3, 'produtos/vela-devocional-nossa-senhora-aparecida.jpg', true),
-  ('VDC002', 'Vela Devocional Nossa Senhora de Nazaré', 'Nossa Senhora de Nazaré', '', '{}'::text[], 0, null, true),
-  ('VDC003', 'Vela Devocional São Miguel Arcanjo', 'São Miguel Arcanjo', '', '{}'::text[], 0, null, true)
+  ('VDC002', 'Vela Devocional Nossa Senhora de Nazaré', 'Nossa Senhora de Nazaré', '', '{}'::text[], 3, 'produtos/vela-devocional-nossa-senhora-de-nazare.jpg', true),
+  ('VDC003', 'Vela Devocional São Miguel Arcanjo', 'São Miguel Arcanjo', '', '{}'::text[], 3, 'produtos/vela-devocional-sao-miguel-arcanjo.jpg', true)
 ) as v(sku, name, santo, aroma, notes, stock, image_url, active)
 where not exists (select 1 from products x where x.sku = v.sku);

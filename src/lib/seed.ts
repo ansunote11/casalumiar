@@ -78,14 +78,14 @@ const bodySplash: Product[] = (['Império Rubi', 'Deusa Dourada'] as const).map(
   return { ...perfume, id: `bsp-${i}`, sku: `BSP-00${i + 1}`, name: `Body Splash ${name}`, category_id: 'body-splash', price: 0, pix_price: null, stock: 0, sizes: [], image_url: `produtos/body-splash-${slug}.jpg`, active: false }
 })
 
-// Velas devocionais (segmento "Devocional" dentro de Velas). Nazaré e São Miguel aparecem como "Em breve"
-// (sem foto e sem estoque) até a loja definir aroma, estoque e foto no painel.
+// Velas devocionais (segmento "Devocional" dentro de Velas). O aroma de Nazaré e São Miguel ainda será
+// definido pela loja no painel.
 const DEVOCIONAL_DESC = (santo: string, aroma: string) =>
   `Vela devocional artesanal com imagem de ${santo}, produzida com parafina em gel e cera de coco, proporcionando uma apresentação delicada e acolhedora.${aroma}\n\nUma expressão de fé, devoção e carinho, ideal para momentos de oração, decoração e para presentear alguém especial.`
 const devocionais: Product[] = [
   { sku: 'VDC001', name: 'Vela Devocional Nossa Senhora de Aparecida', santo: 'Nossa Senhora Aparecida', notes: ['Champagne', 'Morango'], aroma: ' Aromatizada com a sofisticada fragrância de Morango com Champagne, une espiritualidade, beleza e perfumação em uma peça especial.', image_url: 'produtos/vela-devocional-nossa-senhora-aparecida.jpg', stock: 3, active: true },
-  { sku: 'VDC002', name: 'Vela Devocional Nossa Senhora de Nazaré', santo: 'Nossa Senhora de Nazaré', notes: [], aroma: '', image_url: null, stock: 0, active: true },
-  { sku: 'VDC003', name: 'Vela Devocional São Miguel Arcanjo', santo: 'São Miguel Arcanjo', notes: [], aroma: '', image_url: null, stock: 0, active: true },
+  { sku: 'VDC002', name: 'Vela Devocional Nossa Senhora de Nazaré', santo: 'Nossa Senhora de Nazaré', notes: [], aroma: '', image_url: 'produtos/vela-devocional-nossa-senhora-de-nazare.jpg', stock: 3, active: true },
+  { sku: 'VDC003', name: 'Vela Devocional São Miguel Arcanjo', santo: 'São Miguel Arcanjo', notes: [], aroma: '', image_url: 'produtos/vela-devocional-sao-miguel-arcanjo.jpg', stock: 3, active: true },
 ].map(({ santo, aroma, ...v }, i) => ({
   ...v,
   id: `vdc-${i}`,
@@ -103,4 +103,4 @@ const devocionais: Product[] = [
 export const seedProducts: Product[] = [...seedPerfumes, ...aromas, ...bodySplash, ...devocionais].map((p) => ({ ...p, segment: p.segment ?? '', featured: FEATURED.includes(p.name) }))
 
 // Muda quando a lista inicial muda, para o modo demonstração recarregar os produtos.
-export const SEED_VERSION = 10
+export const SEED_VERSION = 11
