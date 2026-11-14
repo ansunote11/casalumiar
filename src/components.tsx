@@ -172,6 +172,8 @@ export { BrandLockup, Logo } from './brand'
 const tints: Record<string, string> = { velas: '#eadfcb', 'home-spray': '#e3e5d6', difusores: '#f0e4d2', kits: '#e6e3d3' }
 
 /** Caminho de arquivo do site ("produtos/x.jpg") vale em qualquer página, inclusive /produto/... */
+/** Produto anunciado mas ainda sem foto e sem estoque: aparece como "Em breve" (ex.: velas devocionais novas). */
+export const comingSoon = (p: Pick<Product, 'stock' | 'image_url'>) => p.stock <= 0 && !p.image_url
 export const assetUrl = (path: string) => (/^(https?:|data:|\/)/.test(path) ? path : `${import.meta.env.BASE_URL}${path}`)
 
 export function Thumb({ p, big }: { p: Pick<Product, 'image_url' | 'category_id' | 'name'>; big?: boolean }) {

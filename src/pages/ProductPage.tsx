@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { findSize, unitPrice, useCart } from '../lib/cart'
-import { Icon, PageShade, PhotoViewer, Price, ShareSheet, StarInput, Stars, Thumb, TopBar, assetUrl } from '../components'
+import { Icon, PageShade, PhotoViewer, Price, ShareSheet, StarInput, Stars, Thumb, TopBar, assetUrl, comingSoon } from '../components'
+import { ScrollRow } from '../ScrollRow'
 import { SITE_URL, brl } from '../lib/config'
 import { findBySlug, productMeta, productPath } from '../lib/seo'
 import { track } from '../lib/track'
@@ -16,6 +17,7 @@ export default function ProductPage() {
   const { add } = useCart()
   const [p, setP] = useState<Product | null | undefined>(undefined)
   const [cats, setCats] = useState<Category[]>([])
+  const [all, setAll] = useState<Product[]>([])
   const [qty, setQty] = useState(1)
   const [size, setSize] = useState<string | null>(null)
   const [rating, setRating] = useState<Rating | undefined>(undefined)
@@ -46,6 +48,7 @@ export default function ProductPage() {
 
   useEffect(() => {
     void api.products().then((l) => {
+      setAll(l)
       const found = findBySlug(l, slug)
       setP(found)
       setSize(found?.sizes[0]?.label ?? null)
@@ -141,7 +144,7 @@ export default function ProductPage() {
         )}
         <h3>Descrição</h3>
         <p>{p.description || 'Aroma artesanal Casa Lumiar.'}</p>
-        <p className="muted">{p.stock > 0 ? (p.stock <= 3 ? `Últimas ${p.stock} unidades` : 'Disponível') : 'Esgotado'}</p>
+        <p className="muted">{p.stock > 0 ? (p.stock <= 3 ? `Últimas ${p.stock} unidades` : 'Disponível') : comingSoon(p) ? 'Em breve na Casa Lumiar' : 'Esgotado'}</p>
 
         <div className="rate-box">
           <h3>{vote ? 'Sua avaliação' : 'Avalie este produto'}</h3>
@@ -164,10 +167,39 @@ export default function ProductPage() {
               nav('/carrinho')
             }}
           >
-            Adicionar · {brl(unitPrice(p, size) * qty)}
+            {p.stock <= 0 ? (comingSoon(p) ? 'Em breve' : 'Esgotado') : `Adicionar · ${brl(unitPrice(p, size) * qty)}`}
           </button>
         </div>
+        <Suggestions p={p} all={all} />
       </div>
     </>
+  )
+}
+
+/**
+ * Sugestões da mesma categoria, em carrossel com setas: primeiro o mesmo segmento (ex.: Devocional),
+ * depois os que têm foto e estoque. Fica escondido quando não há outro produto na categoria.
+ */
+function Suggestions({ p, all }: { p: Product; all: Product[] }) {
+  const score = (x: Product) => (x.segment && x.segment === p.segment ? 0 : 4) + (x.image_url ? 0 : 2) + (x.stock > 0 ? 0 : 1)
+  const list = all
+    .filter((x) => x.id !== p.id && x.category_id === p.category_id)
+    .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name))
+    .slice(0, 12)
+  if (!list.length) return null
+  return (
+    <section className="suggest" aria-labelledby="suggest-title">
+      <h3 id="suggest-title">Você também pode gostar</h3>
+      <ScrollRow className="suggest-row" prevLabel="Sugestões anteriores" nextLabel="Mais sugestões">
+        {list.map((x) => (
+          <Link key={x.id} to={productPath(x)} className="suggest-card">
+            <Thumb p={x} />
+            <h4>{x.name}</h4>
+            <Price p={x} />
+            {x.stock <= 0 && <span className="sold">{comingSoon(x) ? 'Em breve' : 'Esgotado'}</span>}
+          </Link>
+        ))}
+      </ScrollRow>
+    </section>
   )
 }

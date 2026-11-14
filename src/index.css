@@ -529,3 +529,33 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .chips.sub button { min-height: 34px; padding: 0 14px; font-size: 12.5px; background: transparent; }
 .chips.sub button.on { background: var(--wood-ink); border-color: var(--wood-ink); color: #fff; }
 .title-seg { color: var(--wood-ink); font-style: italic; font-weight: 500; }
+
+/* fileiras que rolam para o lado (categorias, segmentos, sugestões): setas nas pontas */
+.scroll-row { position: relative; }
+.scroll-row::before, .scroll-row::after { content: ''; position: absolute; top: 0; bottom: 8px; width: 44px; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .2s; }
+.scroll-row::before { left: 0; background: linear-gradient(to right, var(--bg), rgba(245, 239, 227, 0)); }
+.scroll-row::after { right: 0; background: linear-gradient(to left, var(--bg), rgba(245, 239, 227, 0)); }
+.scroll-row.can-prev::before, .scroll-row.can-next::after { opacity: 1; }
+.row-arrow { position: absolute; top: calc(50% - 4px); transform: translateY(-50%); z-index: 2; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--olive-deep); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(38, 51, 35, .14); cursor: pointer; }
+.row-arrow svg.i { width: 18px; height: 18px; }
+.row-arrow.prev { left: -4px; }
+.row-arrow.prev svg { transform: scaleX(-1); }
+.row-arrow.next { right: -4px; }
+.row-arrow:focus-visible { outline: 2px solid var(--wood); outline-offset: 2px; }
+.scroll-row:has(.chips.sub) .row-arrow { width: 28px; height: 28px; top: calc(50% - 2px); }
+.scroll-row:has(.chips.sub) .row-arrow svg.i { width: 15px; height: 15px; }
+.scroll-row:has(.chips.sub)::before, .scroll-row:has(.chips.sub)::after { bottom: 12px; top: -6px; }
+
+/* página do produto: sugestões da mesma categoria */
+.suggest { margin: 28px 0 0; }
+.suggest h3 { margin-bottom: 10px; }
+.suggest-row { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 8px; }
+.suggest-row::-webkit-scrollbar { display: none; }
+.suggest-card { position: relative; flex: 0 0 calc((100% - 24px) / 2.4); max-width: 190px; scroll-snap-align: start; color: inherit; text-decoration: none; }
+.suggest-card .thumb { border-radius: 16px; }
+.suggest-card h4 { font-family: var(--sans); font-size: 13.5px; font-weight: 500; line-height: 1.25; margin: 8px 0 2px; }
+.suggest-card .price b { font-size: 14px; }
+.suggest-card .price small { font-size: 11.5px; }
+.suggest .row-arrow { top: 38%; }
+.buybar:has(+ .suggest) { margin-bottom: 0; }
+.suggest { padding-bottom: 8px; }

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useCart } from '../lib/cart'
-import { CartBar, Icon, PageShade, Price, Stars, Thumb, TopBar } from '../components'
+import { CartBar, Icon, PageShade, Price, Stars, Thumb, TopBar, comingSoon } from '../components'
+import { ScrollRow } from '../ScrollRow'
 import { productPath } from '../lib/seo'
 import { track } from '../lib/track'
 import { pageMeta, useMeta } from '../lib/useMeta'
@@ -54,7 +55,7 @@ export default function Products() {
           <Icon name="search" />
           <input type="search" aria-label="Buscar" placeholder="Buscar aroma, nota, produto…" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
-        <div className="chips">
+        <ScrollRow className="chips" role="group" aria-label="Categorias" prevLabel="Categorias anteriores" nextLabel="Mais categorias">
           <button className={!cat ? 'on' : ''} aria-pressed={!cat} onClick={() => pick('')}>
             Todos
           </button>
@@ -63,9 +64,9 @@ export default function Products() {
               {c.name}
             </button>
           ))}
-        </div>
+        </ScrollRow>
         {segments.length > 0 && (
-          <div className="chips sub" role="group" aria-label={`Segmentos de ${current?.name ?? 'categoria'}`}>
+          <ScrollRow className="chips sub" role="group" aria-label={`Segmentos de ${current?.name ?? 'categoria'}`}>
             <button className={!seg ? 'on' : ''} aria-pressed={!seg} onClick={() => pickSeg('')}>
               Todas
             </button>
@@ -74,7 +75,7 @@ export default function Products() {
                 {s}
               </button>
             ))}
-          </div>
+          </ScrollRow>
         )}
 
         {list.length === 0 && <p className="muted center">Nenhum produto encontrado.</p>}
@@ -97,7 +98,7 @@ export default function Products() {
                   <Icon name="plus" />
                 </button>
               </div>
-              {p.stock <= 0 && <div className="sold">Esgotado</div>}
+              {p.stock <= 0 && <div className="sold">{comingSoon(p) ? 'Em breve' : 'Esgotado'}</div>}
             </article>
           ))}
         </div>

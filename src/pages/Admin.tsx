@@ -6,6 +6,7 @@ import { DEMO_PIN, brl } from '../lib/config'
 import type { Category, Order, OrderStatus, Product, Size } from '../types'
 import { lineName, unitPrice } from '../lib/cart'
 import { BrandLockup, Icon, assetUrl, type IconName } from '../components'
+import { ScrollRow } from '../ScrollRow'
 import { pageMeta, useMeta } from '../lib/useMeta'
 
 type Tab = 'resumo' | 'pedidos' | 'balcao' | 'estoque'
@@ -236,13 +237,13 @@ function Orders({ orders, products, reload }: { orders: Order[]; products: Produ
   }
   return (
     <>
-      <div className="chips">
+      <ScrollRow className="chips" role="group" aria-label="Situação dos pedidos">
         {(['', 'novo', 'confirmado', 'entregue', 'cancelado'] as const).map((s) => (
           <button key={s} className={filter === s ? 'on' : ''} aria-pressed={filter === s} onClick={() => setFilter(s)}>
             {s || 'Todos'} <small>{count(s)}</small>
           </button>
         ))}
-      </div>
+      </ScrollRow>
       {list.length === 0 && <p className="muted center">Nenhum pedido.</p>}
       {list.map((o) =>
         editing === o.id ? (
@@ -601,13 +602,13 @@ function Stock({ products, cats, reload }: { products: Product[]; cats: Category
 
   return (
     <>
-      <div className="chips" role="tablist" aria-label="Categorias">
+      <ScrollRow className="chips" role="tablist" aria-label="Categorias" prevLabel="Categorias anteriores" nextLabel="Mais categorias">
         {[{ id: '', name: 'Todos' }, ...cats].map((c) => (
           <button key={c.id} role="tab" aria-selected={tab === c.id} className={tab === c.id ? 'on' : ''} onClick={() => setTab(c.id)}>
             {c.name} <small>{counts(c.id)}</small>
           </button>
         ))}
-      </div>
+      </ScrollRow>
       <div className="row">
         <input className="search" placeholder="Buscar nesta aba" value={q} onChange={(e) => setQ(e.target.value)} style={{ margin: 0 }} />
         <button className="btn dark" onClick={() => setEdit({ ...blank, category_id: tab || blank.category_id })}>+ Novo</button>
