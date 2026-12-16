@@ -22,6 +22,8 @@ export type CheckoutForm = {
   payment: Pay | null
   installments: Installments | null
   notes: string
+  /** aceite da Política de Privacidade e das Trocas e devoluções */
+  consent: boolean
 }
 
 export const emptyForm: CheckoutForm = {
@@ -36,6 +38,7 @@ export const emptyForm: CheckoutForm = {
   payment: null,
   installments: null,
   notes: '',
+  consent: false,
 }
 
 /** Uma linha do pedido já com os dois preços: cheio e no Pix. */
@@ -68,7 +71,7 @@ export const installmentLabel = (n: Installments, total: number) =>
 
 export const installmentOptions = (max: number): Installments[] => [...Array.from({ length: Math.max(1, max) }, (_, i) => i + 1), 'whatsapp']
 
-export type Field = 'name' | 'phone' | 'receive' | 'regionId' | 'street' | 'reference' | 'payment' | 'installments'
+export type Field = 'name' | 'phone' | 'receive' | 'regionId' | 'street' | 'reference' | 'payment' | 'installments' | 'consent'
 export type Errors = Partial<Record<Field, string>>
 
 export function validate(f: CheckoutForm, regions: DeliveryRegion[]): Errors {
@@ -84,6 +87,7 @@ export function validate(f: CheckoutForm, regions: DeliveryRegion[]): Errors {
   }
   if (!f.payment) e.payment = 'Escolha a forma de pagamento.'
   if (f.payment === 'cartao' && f.installments == null) e.installments = 'Escolha o parcelamento.'
+  if (!f.consent) e.consent = 'Para enviar, marque que leu a Política de Privacidade e as Trocas e devoluções.'
   return e
 }
 

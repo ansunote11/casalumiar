@@ -68,6 +68,12 @@ export default function About() {
         </ul>
         <p className="small muted">Valores estimados por região. Confirmamos o frete e o prazo pelo WhatsApp antes de finalizar.</p>
 
+        <h3>Trocas e devoluções</h3>
+        <p>
+          Você tem 7 dias após o recebimento para desistir da compra, com o produto lacrado, e 30 dias para reclamar de defeito.{' '}
+          <Link to="/trocas">Veja as perguntas frequentes</Link>.
+        </p>
+
         <div className="about-cta">
           <Link className="btn dark" to="/produtos">
             Ver o catálogo

@@ -1,6 +1,11 @@
 // Número da loja (formato internacional, sem + nem espaços)
 export const WHATSAPP = '5598984011690' // (98) 9 8401-1690
 export const STORE_NAME = 'Casa Lumiar'
+// Dados da loja no rodapé e na Política de Privacidade. Deixe vazio o que ainda não quiser mostrar.
+export const STORE_LEGAL_NAME = '' // razão social, ex.: 'Fulana de Tal ME'
+export const STORE_CNPJ = '' // ex.: '00.000.000/0001-00'
+export const STORE_EMAIL = '' // e-mail para pedidos de privacidade (opcional; o WhatsApp já vale)
+export const LEGAL_UPDATED = '16 de dezembro de 2026'
 export const INSTAGRAM = 'https://www.instagram.com/casalumiar_/'
 // PIN do painel no modo demonstração (sem Supabase configurado)
 export const DEMO_PIN = 'lumiar'

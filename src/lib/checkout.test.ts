@@ -11,7 +11,7 @@ const lines: CheckoutLine[] = [
   { name: 'Difusor Conforto de Criança', qty: 1, price: 54.9, pixPrice: 48 },
   { name: 'Vela Lavanda Âmbar', qty: 2, price: 35, pixPrice: 30 },
 ]
-const entrega: CheckoutForm = { ...emptyForm, name: 'Ana', phone: '(98) 98888-7777', receive: 'entrega', regionId: 'intermediaria', street: 'Rua das Flores, 120', reference: 'Perto da praça', payment: 'pix' }
+const entrega: CheckoutForm = { ...emptyForm, name: 'Ana', phone: '(98) 98888-7777', receive: 'entrega', regionId: 'intermediaria', street: 'Rua das Flores, 120', reference: 'Perto da praça', payment: 'pix', consent: true }
 
 describe('totais', () => {
   it('Pix aplica o desconto', () => {
@@ -39,6 +39,10 @@ describe('totais', () => {
 })
 
 describe('validação', () => {
+  it('exige o aceite da Política de Privacidade e das trocas', () => {
+    expect(validate({ ...entrega, consent: false }, regions).consent).toBeTruthy()
+    expect(validate(entrega, regions).consent).toBeUndefined()
+  })
   it('pedido completo passa', () => {
     expect(validate(entrega, regions)).toEqual({})
   })

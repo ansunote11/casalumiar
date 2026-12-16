@@ -5,6 +5,33 @@
  */
 
 const KEY = 'lumiar:utm'
+const CONSENT_KEY = 'lumiar:consent'
+
+/** Escolha do aviso de cookies: "all" = aceita medição (origem da visita e eventos); "essential" = só o necessário. */
+export type Consent = 'all' | 'essential'
+export function getConsent(): Consent | null {
+  try {
+    const v = localStorage.getItem(CONSENT_KEY)
+    return v === 'all' || v === 'essential' ? v : null
+  } catch {
+    return null
+  }
+}
+let pending: string | null = null // UTM da chegada, guardada só depois do aceite
+export function setConsent(c: Consent) {
+  try {
+    localStorage.setItem(CONSENT_KEY, c)
+    if (c === 'all' && pending) captureUtm(pending)
+    if (c === 'essential') {
+      localStorage.removeItem(KEY)
+      window.dataLayer = []
+    }
+  } catch {
+    /* sem armazenamento */
+  }
+  window.dispatchEvent(new Event('lumiar:consent'))
+}
+export const openConsent = () => window.dispatchEvent(new Event('lumiar:consent-open'))
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const
 const MAX_AGE = 30 * 24 * 3600 * 1000 // a origem vale por 30 dias
 
@@ -12,6 +39,10 @@ export type Utm = Partial<Record<(typeof UTM)[number], string>> & { at?: number 
 
 /** Guarda a UTM da URL (a mais recente vence). Chamado uma vez ao abrir o site. */
 export function captureUtm(search = window.location.search) {
+  if (getConsent() !== 'all') {
+    pending = search
+    return
+  }
   const p = new URLSearchParams(search)
   const utm: Utm = {}
   for (const k of UTM) {
@@ -47,6 +78,7 @@ declare global {
 }
 
 export function track(event: SaleEvent, data: Record<string, string | number> = {}) {
+  if (getConsent() !== 'all') return
   try {
     const utm = currentUtm()
     ;(window.dataLayer ??= []).push({ event, ...data, ...(utm ? { origem: utmText(utm) } : {}) })

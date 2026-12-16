@@ -6,6 +6,7 @@ import { WHATSAPP, brl } from './lib/config'
 import { copyText, nativeShare, shareLinks } from './lib/share'
 import { track } from './lib/track'
 import { BrandLockup } from './brand'
+import { ConsentBanner, SiteFooter } from './SiteFooter'
 
 const paths: Record<string, ReactNode> = {
   menu: <path d="M4 7h16M4 12h16M4 17h10" />,
@@ -209,6 +210,8 @@ export function Shell() {
   return (
     <div className="app">
       <Outlet />
+      <SiteFooter />
+      <ConsentBanner />
       <nav className="tabbar" aria-label="Navegação principal">
         <NavLink to="/" end>
           <Icon name="home" />

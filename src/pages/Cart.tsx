@@ -27,7 +27,7 @@ import type { OrderItem } from '../types'
 
 // linha de frete no pedido do painel: id "vazio" para a baixa de estoque ignorar
 const FRETE_ID = '00000000-0000-0000-0000-000000000000'
-const FIELD_ORDER: Field[] = ['name', 'phone', 'receive', 'regionId', 'street', 'reference', 'payment', 'installments']
+const FIELD_ORDER: Field[] = ['name', 'phone', 'receive', 'regionId', 'street', 'reference', 'payment', 'installments', 'consent']
 
 export default function Cart() {
   useMeta(pageMeta('/carrinho', 'Meu pedido — Casa Lumiar', undefined, true))
@@ -335,6 +335,22 @@ export default function Cart() {
         {!pix && s.subtotal > items.reduce((t, l) => t + l.pixPrice * l.qty, 0) && (
           <p className="small muted">No Pix sai por {brl(items.reduce((t, l) => t + l.pixPrice * l.qty, 0) + (s.fee ?? 0))}.</p>
         )}
+
+        <label className={'consent' + (errors.consent ? ' invalid' : '')}>
+          <input type="checkbox" checked={f.consent} onChange={(e) => set('consent', e.target.checked)} {...fieldProps('consent')} />
+          <span>
+            Li e concordo com a{' '}
+            <Link to="/privacidade" target="_blank">
+              Política de Privacidade
+            </Link>{' '}
+            e as{' '}
+            <Link to="/trocas" target="_blank">
+              Trocas e devoluções
+            </Link>
+            . Meus dados serão usados só para atender este pedido.
+          </span>
+        </label>
+        <Err k="consent" />
 
         {err && (
           <p className="error" role="alert">

@@ -559,3 +559,30 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .suggest .row-arrow { top: 38%; }
 .buybar:has(+ .suggest) { margin-bottom: 0; }
 .suggest { padding-bottom: 8px; }
+
+/* Rodapé, políticas e aviso de cookies */
+.site-footer { margin: 28px 20px 8px; padding: 18px 0 6px; border-top: 1px solid var(--line); text-align: center; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+.site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-bottom: 10px; }
+.site-footer a, .site-footer .link-btn { color: var(--wood-ink); font-size: 13px; }
+.site-footer p { margin: 0 0 6px; }
+.site-footer b { font-weight: 500; color: var(--olive-deep); }
+.link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--wood-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.legal ul.steps li { margin-bottom: 6px; }
+.legal a { color: var(--wood-ink); }
+.faq details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+.faq summary { cursor: pointer; font-weight: 500; color: var(--olive-deep); list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: '+'; font-size: 20px; line-height: 1; color: var(--wood-ink); }
+.faq details[open] summary::after { content: '−'; }
+.faq details p { margin: 8px 0 0; font-size: 14.5px; }
+.consent { display: flex; gap: 10px; align-items: flex-start; margin: 16px 0 6px; font-size: 13.5px; line-height: 1.5; }
+.consent input { width: 20px; height: 20px; margin: 1px 0 0; flex: none; accent-color: var(--olive-deep); }
+.consent a { color: var(--wood-ink); }
+.consent.invalid span { color: #a1372b; }
+.consent-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; width: min(460px, calc(100% - 20px)); z-index: 30; background: #fffaf2; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 10px 30px rgba(40, 30, 15, .22); padding: 14px 16px; }
+.consent-bar p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--ink, #3b3a2c); }
+.consent-bar a { color: var(--wood-ink); }
+.consent-bar div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.consent-bar .btn { padding: 10px 12px; font-size: 14px; }
+.site-footer .link-btn { text-decoration: none; }
+.consent a { text-decoration: underline; text-underline-offset: 2px; }

@@ -8,6 +8,7 @@ import Products from './pages/Products'
 import ProductPage from './pages/ProductPage'
 import Cart from './pages/Cart'
 import About from './pages/About'
+import { Privacy, Returns } from './pages/Legal'
 import Admin from './pages/Admin'
 
 // Links antigos (com #, ex.: /#/produto/123) viram o endereço novo, sem recarregar.
@@ -36,6 +37,8 @@ export default function App() {
             <Route path="produto/:slug" element={<ProductPage />} />
             <Route path="carrinho" element={<Cart />} />
             <Route path="sobre" element={<About />} />
+            <Route path="privacidade" element={<Privacy />} />
+            <Route path="trocas" element={<Returns />} />
             <Route path="*" element={<Welcome />} />
           </Route>
         </Routes>

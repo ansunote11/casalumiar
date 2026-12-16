@@ -134,7 +134,7 @@ export function applyMeta(m: Meta) {
 }
 
 /** Páginas públicas do site (o que entra no sitemap). Carrinho, painel e buscas ficam de fora. */
-export const PUBLIC_PAGES = ['/', '/produtos', '/sobre']
+export const PUBLIC_PAGES = ['/', '/produtos', '/sobre', '/trocas', '/privacidade']
 
 export function sitemapXml(products: Product[], site: string) {
   const urls = [
