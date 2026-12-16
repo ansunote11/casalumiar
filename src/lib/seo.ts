@@ -8,7 +8,7 @@ import type { Product } from '../types'
 
 export const BRAND = 'Casa Lumiar'
 export const DEFAULT_DESCRIPTION = 'Velas, difusores, perfumes e aromas artesanais da Casa Lumiar, no Maranhão. Monte seu pedido e envie pelo WhatsApp.'
-export const DEFAULT_IMAGE = 'banners/amazonia-viva.jpg'
+export const DEFAULT_IMAGE = 'banners/aureo-og.jpg'
 
 /** "Vela Maracujá Azedo" -> "vela-maracuja-azedo" */
 export const slugify = (s: string) =>
