@@ -122,3 +122,11 @@ from (values
   ('VDC003', 'Vela Devocional São Miguel Arcanjo', 'São Miguel Arcanjo', '', '{}'::text[], 3, 'produtos/vela-devocional-sao-miguel-arcanjo.jpg', true)
 ) as v(sku, name, santo, aroma, notes, stock, image_url, active)
 where not exists (select 1 from products x where x.sku = v.sku);
+
+-- Áureo Parfum (lançamento de Natal, unissex): segmento "Unissex" faz aparecer nas duas categorias de perfume.
+insert into products (sku, name, description, notes, category_id, segment, price, pix_price, stock, image_url, featured, active, sizes, inspiration, pyramid)
+select 'PUN-001', 'Áureo',
+  'Uma fragrância unissex, sofisticada e luminosa, para usar aonde você quiser: no dia a dia, no trabalho, no happy hour ou numa festa elegante. Perfil olfativo: Floral, Cítrico, Amadeirado.',
+  array['Floral','Cítrico','Amadeirado']::text[], 'perfumes-femininos', 'Unissex', 209.15, 177.78, 5, 'produtos/perfume-aureo.jpg', false, true,
+  '[{"label": "100 mL", "price": 209.15, "pix_price": 177.78}]'::jsonb, 'Vibrato, de Sospiro', null
+where not exists (select 1 from products x where x.sku = 'PUN-001');

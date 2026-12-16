@@ -12,6 +12,12 @@ export const DEMO_PIN = 'lumiar'
 export type Banner = { src: string; alt: string; href: string; video?: string }
 export const BANNERS: Banner[] = [
   {
+    src: 'banners/aureo-natal.jpg',
+    video: 'banners/aureo-natal.mp4',
+    alt: 'Áureo Parfum: um presente especial para quem você ama. Floral, cítrico e amadeirado, unissex, R$ 209,15 em até 3x sem juros ou 15% de desconto no Pix.',
+    href: '/produto/aureo',
+  },
+  {
     src: 'banners/vela-conforto.jpg',
     video: 'banners/vela-conforto.mp4',
     alt: 'Vela Conforto de Criança: aroma suave de baunilha, cera vegetal feita à mão. Crie memórias no seu lar.',

@@ -100,7 +100,27 @@ const devocionais: Product[] = [
   pyramid: null,
 }))
 
-export const seedProducts: Product[] = [...seedPerfumes, ...aromas, ...bodySplash, ...devocionais].map((p) => ({ ...p, segment: p.segment ?? '', featured: FEATURED.includes(p.name) }))
+// Áureo Parfum (lançamento de Natal): unissex, aparece nas duas categorias de perfume (segmento "Unissex").
+const aureo: Product = {
+  id: "perfume-aureo",
+  sku: "PUN-001",
+  name: "Áureo",
+  description: "Uma fragrância unissex, sofisticada e luminosa, para usar aonde você quiser: no dia a dia, no trabalho, no happy hour ou numa festa elegante. Perfil olfativo: Floral, Cítrico, Amadeirado.",
+  inspiration: "Vibrato, de Sospiro",
+  notes: ["Floral", "Cítrico", "Amadeirado"],
+  pyramid: null,
+  category_id: "perfumes-femininos",
+  segment: "Unissex",
+  price: 209.15,
+  pix_price: 177.78,
+  sizes: [{ label: "100 mL", price: 209.15, pix_price: 177.78 }],
+  stock: 5,
+  image_url: "produtos/perfume-aureo.jpg",
+  featured: false,
+  active: true,
+}
+
+export const seedProducts: Product[] = [aureo, ...seedPerfumes, ...aromas, ...bodySplash, ...devocionais].map((p) => ({ ...p, segment: p.segment ?? '', featured: FEATURED.includes(p.name) }))
 
 // Muda quando a lista inicial muda, para o modo demonstração recarregar os produtos.
-export const SEED_VERSION = 11
+export const SEED_VERSION = 12

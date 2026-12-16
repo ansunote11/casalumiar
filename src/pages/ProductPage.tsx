@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../lib/api'
+import { inCategory, UNISSEX } from '../lib/category'
 import { findSize, unitPrice, useCart } from '../lib/cart'
 import { Icon, PageShade, PhotoViewer, Price, ShareSheet, StarInput, Stars, Thumb, TopBar, assetUrl, comingSoon } from '../components'
 import { ScrollRow } from '../ScrollRow'
@@ -105,7 +106,7 @@ export default function ProductPage() {
       {sharing && <ShareSheet title={p.name} url={SITE_URL + productPath(p)} onClose={() => setSharing(false)} />}
       {viewing && p.image_url && <PhotoViewer src={assetUrl(p.image_url)} alt={p.name} onClose={() => setViewing(false)} />}
       <div className="page pdp" style={{ paddingTop: 20 }}>
-        <span className="kicker">{cats.find((c) => c.id === p.category_id)?.name}</span>
+        <span className="kicker">{p.segment === UNISSEX ? "Perfume Unissex" : cats.find((c) => c.id === p.category_id)?.name}</span>
         <h2>{p.name}</h2>
         <Stars rating={rating} />
         {p.inspiration && <p className="insp">Inspirado em {p.inspiration}</p>}
@@ -183,7 +184,7 @@ export default function ProductPage() {
 function Suggestions({ p, all }: { p: Product; all: Product[] }) {
   const score = (x: Product) => (x.segment && x.segment === p.segment ? 0 : 4) + (x.image_url ? 0 : 2) + (x.stock > 0 ? 0 : 1)
   const list = all
-    .filter((x) => x.id !== p.id && x.category_id === p.category_id)
+    .filter((x) => x.id !== p.id && (inCategory(x, p.category_id) || inCategory(p, x.category_id)))
     .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name))
     .slice(0, 12)
   if (!list.length) return null

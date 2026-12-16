@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../lib/api'
+import { inCategory } from '../lib/category'
 import { useCart } from '../lib/cart'
 import { CartBar, Icon, PageShade, Price, Stars, Thumb, TopBar, comingSoon } from '../components'
 import { ScrollRow } from '../ScrollRow'
@@ -32,11 +33,11 @@ export default function Products() {
   const list = useMemo(() => {
     const t = q.trim().toLowerCase()
     return prods.filter(
-      (p) => (!cat || p.category_id === cat) && (!seg || p.segment === seg) && (!t || [p.name, p.sku, p.description, ...p.notes].join(' ').toLowerCase().includes(t)),
+      (p) => (!cat || inCategory(p, cat)) && (!seg || p.segment === seg) && (!t || [p.name, p.sku, p.description, ...p.notes].join(' ').toLowerCase().includes(t)),
     )
   }, [prods, cat, seg, q])
   // segmentos da categoria aberta (ex.: Velas → Devocional); só aparecem quando existem
-  const segments = useMemo(() => (cat ? [...new Set(prods.filter((p) => p.category_id === cat && p.segment).map((p) => p.segment))].sort() : []), [prods, cat])
+  const segments = useMemo(() => (cat ? [...new Set(prods.filter((p) => inCategory(p, cat) && p.segment).map((p) => p.segment))].sort() : []), [prods, cat])
 
   const pick = (id: string) => setParams(id ? { cat: id } : {})
   const pickSeg = (s: string) => setParams(s ? { cat, seg: s } : { cat })
