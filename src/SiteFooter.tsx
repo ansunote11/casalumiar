@@ -54,8 +54,8 @@ export function ConsentBanner() {
   return (
     <div className="consent-bar" role="dialog" aria-live="polite" aria-label="Aviso de cookies">
       <p>
-        Guardamos no seu aparelho o seu pedido e, se você aceitar, de qual divulgação você veio, para melhorar o catálogo. Sem
-        propaganda. <Link to="/privacidade">Saiba mais</Link>
+        Guardamos seu pedido no navegador para facilitar sua compra e, com seu aceite, analisamos como você nos conheceu para
+        aprimorar sua experiência. Sem propagandas. <Link to="/privacidade">Saiba mais</Link>
       </p>
       <div>
         <button type="button" className="btn light" onClick={() => pick('essential')}>
